@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON | اشتراكاتك الرقمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #08080D;
+    --panel: rgba(255,255,255,0.035);
+    --panel-solid: #131320;
+    --panel-hover: rgba(255,255,255,0.06);
+    --line: rgba(255,255,255,0.09);
+    --cyan: #22D3EE;
+    --magenta: #E879C9;
+    --violet: #7C6CF0;
+    --text: #F4F5FA;
+    --text-dim: #9395AA;
+    --text-faint: #5C5F72;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--void); color:var(--text);
+    font-family:'IBM Plex Sans Arabic', sans-serif;
+    min-height:100vh; position:relative; overflow-x:hidden;
+    padding-bottom: 60px;
+  }
+  .display{ font-family:'El Messiri', sans-serif; }
+  *:focus-visible{ outline: 2px solid var(--cyan); outline-offset:2px; border-radius:4px; }
+
+  /* ===================== Ambient background ===================== */
+  .ambient{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .orb{ position:absolute; border-radius:50%; filter: blur(70px); opacity:0.32; }
+  .orb.c1{ width:340px; height:340px; background:var(--cyan); top:-80px; right:-60px; animation: driftA 26s ease-in-out infinite; }
+  .orb.c2{ width:300px; height:300px; background:var(--magenta); bottom:10%; left:-80px; animation: driftB 32s ease-in-out infinite; }
+  .orb.c3{ width:260px; height:260px; background:var(--violet); top:40%; right:20%; animation: driftC 22s ease-in-out infinite; }
+  @keyframes driftA{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(-30px,40px) scale(1.15); } }
+  @keyframes driftB{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(40px,-30px) scale(1.1); } }
+  @keyframes driftC{ 0%,100%{ transform:translate(0,0) scale(1); } 50%{ transform:translate(-25px,-25px) scale(0.9); } }
+  .grain{ position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; mix-blend-mode:overlay; }
+  @media (prefers-reduced-motion: reduce){
+    .orb{ animation:none !important; }
+  }
+
+  .page{ position:relative; z-index:2; }
+
+  /* ===================== Top bar ===================== */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 18px;
+    background: rgba(8,8,13,0.72);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo{ display:flex; align-items:baseline; gap:8px; }
+  .logo .wordmark{
+    font-family:'Orbitron', sans-serif; font-weight:800; font-size:21px; letter-spacing:2px;
+    color: #fff;
+    text-shadow: 0 0 6px rgba(34,211,238,0.9), 0 0 18px rgba(34,211,238,0.5), 0 0 34px rgba(232,121,201,0.35);
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .logo .wordmark{ animation: neonFlicker 2.4s ease-out 1; }
+  }
+  @keyframes neonFlicker{
+    0%{ opacity:0.2; text-shadow:none; }
+    4%{ opacity:1; text-shadow: 0 0 6px rgba(34,211,238,0.9), 0 0 18px rgba(34,211,238,0.5); }
+    8%{ opacity:0.3; text-shadow:none; }
+    12%{ opacity:1; text-shadow: 0 0 6px rgba(34,211,238,0.9), 0 0 18px rgba(34,211,238,0.5), 0 0 34px rgba(232,121,201,0.35); }
+    20%{ opacity:0.4; text-shadow:none; }
+    26%{ opacity:1; text-shadow: 0 0 6px rgba(34,211,238,0.9), 0 0 18px rgba(34,211,238,0.5), 0 0 34px rgba(232,121,201,0.35); }
+    100%{ opacity:1; text-shadow: 0 0 6px rgba(34,211,238,0.9), 0 0 18px rgba(34,211,238,0.5), 0 0 34px rgba(232,121,201,0.35); }
+  }
+  .logo .tagline{ font-size:10px; color:var(--text-faint); font-weight:500; }
+
+  .nav-pills{
+    display:flex; gap:3px; background: var(--panel); border:1px solid var(--line);
+    border-radius: 999px; padding: 3px; backdrop-filter: blur(6px);
+  }
+  .nav-pills button{
+    border:none; background:none; color:var(--text-dim); font-family:'IBM Plex Sans Arabic';
+    font-size: 12px; font-weight:600; padding: 8px 13px; border-radius: 999px; cursor:pointer;
+    display:flex; align-items:center; gap:5px; transition: background .2s, color .2s;
+  }
+  .nav-pills button.active{ background: linear-gradient(135deg, var(--cyan), var(--violet)); color:#08080D; }
+  .cart-count{
+    background: var(--magenta); color:#08080D; font-size:9.5px; font-weight:800;
+    width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  }
+
+  .view{ display:none; }
+  .view.active{ display:block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+
+  /* ===================== Hero ===================== */
+  .hero{ padding: 40px 20px 24px; text-align:center; }
+  .hero h1{ font-size:25px; font-weight:700; margin: 0 0 10px; line-height:1.5; }
+  .hero p{ color:var(--text-dim); font-size:13.5px; line-height:1.8; margin:0 auto 22px; max-width:320px; }
+  .trust-row{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .trust-pill{
+    background: var(--panel); border:1px solid var(--line); backdrop-filter: blur(6px);
+    color: var(--text-dim); font-size:11.5px; font-weight:600; padding:7px 13px; border-radius:999px;
+  }
+
+  /* ===================== Filters ===================== */
+  .filters{ display:flex; gap:8px; padding: 20px 18px 4px; overflow-x:auto; scrollbar-width:none; }
+  .filters::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex:none; background: var(--panel); border:1px solid var(--line); color:var(--text-dim);
+    font-size:12.5px; font-weight:600; padding: 9px 16px; border-radius:999px; cursor:pointer; white-space:nowrap;
+    transition: border-color .2s, color .2s;
+  }
+  .chip.active{ border-color: var(--cyan); color: #fff; box-shadow: 0 0 0 1px var(--cyan) inset, 0 0 14px rgba(34,211,238,0.25); }
+
+  .section-title{ font-weight:700; font-size:15.5px; margin: 22px 18px 12px; color: var(--text); }
+  .section-title small{ color:var(--text-faint); font-weight:400; font-size:12px; margin-inline-start:6px; }
+
+  /* ===================== Product grid & cards ===================== */
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 13px; padding: 0 18px; }
+  .p-card{
+    background: var(--panel-solid); border:1px solid var(--line); border-radius: var(--radius-md);
+    overflow:hidden; display:flex; flex-direction:column; transition: transform .18s, border-color .18s, box-shadow .18s;
+  }
+  .p-card:hover{ transform: translateY(-3px); border-color: rgba(255,255,255,0.18); box-shadow: 0 10px 30px -12px rgba(0,0,0,0.6); }
+
+  .card-art{
+    position:relative; height: 108px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    border-bottom:1px solid var(--line);
+  }
+  .card-art .blob{ position:absolute; width:110px; height:110px; border-radius:50%; filter:blur(30px); opacity:0.55; }
+  .card-art .icon-wrap{
+    position:relative; z-index:2; width:44px; height:44px; border-radius:50%;
+    background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14);
+    display:flex; align-items:center; justify-content:center; backdrop-filter: blur(4px);
+  }
+  .card-art .icon-wrap svg{ width:22px; height:22px; }
+  .card-art .plat-chip{
+    position:absolute; bottom:8px; right:8px; z-index:2; font-size:10px; font-weight:700;
+    padding: 3px 9px; border-radius:999px; background: rgba(8,8,13,0.55); backdrop-filter: blur(4px);
+    border:1px solid rgba(255,255,255,0.14);
+  }
+  .card-art .badge-chip{
+    position:absolute; top:8px; left:8px; z-index:2; font-size:9px; font-weight:700; color:#08080D;
+    padding: 3px 8px; border-radius:999px; background: var(--cyan);
+  }
+
+  .card-body{ padding: 12px 13px 13px; display:flex; flex-direction:column; gap:7px; flex:1; }
+  .card-title{ font-weight:700; font-size:13px; line-height:1.5; min-height:38px; }
+  .card-tagline{ font-size:11px; color: var(--text-faint); line-height:1.6; min-height:28px; }
+  .feat-tags{ display:flex; gap:5px; flex-wrap:wrap; }
+  .feat-tag{ font-size:9.5px; color:var(--text-dim); background: rgba(255,255,255,0.05); padding:3px 8px; border-radius:999px; }
+  .stars{ color:#F5B729; font-size:11px; letter-spacing:1px; }
+  .stars .dim{ color: rgba(255,255,255,0.12); }
+  .stars .rnum{ color:var(--text-faint); font-family:'IBM Plex Sans Arabic'; font-size:10.5px; margin-inline-start:4px; }
+
+  .price-row{ display:flex; align-items:baseline; gap:6px; margin-top:2px; }
+  .price-now{ font-family:'El Messiri'; font-weight:700; font-size:16.5px; color:#fff; }
+  .price-old{ font-size:11px; color: var(--text-faint); text-decoration: line-through; }
+  .save-tag{ font-size:9.5px; font-weight:700; color:#0B0B12; background: var(--cyan); padding:2px 7px; border-radius:999px; margin-inline-start:auto; }
+
+  .card-actions{ display:flex; gap:6px; margin-top:4px; }
+  .btn-detail{
+    flex:1; background:none; border:1px solid var(--line); color:var(--text-dim); font-family:'IBM Plex Sans Arabic';
+    font-weight:600; font-size:11.5px; padding: 9px; border-radius: var(--radius-sm); cursor:pointer;
+  }
+  .btn-add{
+    flex:1.2; background: linear-gradient(135deg, var(--cyan), var(--violet)); color:#08080D; border:none;
+    font-weight:800; font-size:11.5px; padding: 9px; border-radius: var(--radius-sm); cursor:pointer;
+  }
+  .btn-detail:active, .btn-add:active{ transform: scale(0.97); }
+
+  .empty{ text-align:center; color:var(--text-dim); font-size:13px; padding: 34px 20px; grid-column:1/-1; }
+
+  /* ===================== Platform hues ===================== */
+  .h-Netflix{ --hue:#FF3B57; }
+  .h-OSN{ --hue:#7C6CF0; }
+  .h-AmazonPrime{ --hue:#22D3EE; }
+  .h-Shahid{ --hue:#34D399; }
+  .h-Disney{ --hue:#E879C9; }
+  .h-Netflix .blob, .h-Netflix .icon-wrap svg{ color:var(--hue); }
+  .h-OSN .blob, .h-OSN .icon-wrap svg{ color:var(--hue); }
+  .h-AmazonPrime .blob, .h-AmazonPrime .icon-wrap svg{ color:var(--hue); }
+  .h-Shahid .blob, .h-Shahid .icon-wrap svg{ color:var(--hue); }
+  .h-Disney .blob, .h-Disney .icon-wrap svg{ color:var(--hue); }
+  .h-Netflix .blob{ background:var(--hue); } .h-OSN .blob{ background:var(--hue); }
+  .h-AmazonPrime .blob{ background:var(--hue); } .h-Shahid .blob{ background:var(--hue); } .h-Disney .blob{ background:var(--hue); }
+  .h-Netflix .plat-chip{ color:var(--hue); border-color: color-mix(in srgb, var(--hue) 50%, transparent); }
+  .h-OSN .plat-chip{ color:var(--hue); } .h-AmazonPrime .plat-chip{ color:var(--hue); }
+  .h-Shahid .plat-chip{ color:var(--hue); } .h-Disney .plat-chip{ color:var(--hue); }
+
+  /* ===================== Modal (product detail) ===================== */
+  .overlay{
+    position:fixed; inset:0; z-index:200; background: rgba(4,4,8,0.7); backdrop-filter: blur(6px);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .overlay.show{ display:flex; }
+  .sheet{
+    width:100%; max-width:480px; max-height:88vh; overflow-y:auto;
+    background: var(--panel-solid); border:1px solid var(--line); border-bottom:none;
+    border-radius: 24px 24px 0 0; animation: sheetUp .3s ease;
+  }
+  @keyframes sheetUp{ from{ transform:translateY(30px); opacity:0.4; } to{ transform:none; opacity:1; } }
+  .sheet-handle{ width:36px; height:4px; background:var(--line); border-radius:4px; margin:10px auto 0; }
+  .sheet-art{ position:relative; height:140px; margin:14px 18px 0; border-radius:16px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; border:1px solid var(--line); }
+  .sheet-art .blob{ position:absolute; width:180px; height:180px; border-radius:50%; filter:blur(40px); opacity:0.5; }
+  .sheet-art .icon-wrap{ position:relative; z-index:2; width:60px; height:60px; border-radius:50%;
+    background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; }
+  .sheet-art .icon-wrap svg{ width:30px; height:30px; }
+  .sheet-close{
+    position:absolute; top:10px; left:10px; z-index:3; width:28px; height:28px; border-radius:50%;
+    background: rgba(8,8,13,0.6); border:1px solid rgba(255,255,255,0.15); color:#fff; cursor:pointer; font-size:14px;
+  }
+  .sheet-body{ padding: 16px 20px 22px; }
+  .sheet-title{ font-weight:700; font-size:18px; margin-bottom:4px; }
+  .sheet-tagline{ font-size:12.5px; color:var(--text-dim); margin-bottom:14px; line-height:1.7; }
+  .sheet-desc p{ font-size:13px; color: var(--text); line-height:1.9; margin:0 0 10px; }
+  .spec-row{ display:grid; grid-template-columns: repeat(3,1fr); gap:8px; margin: 14px 0; }
+  .spec-box{ background: rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:12px; padding:10px 6px; text-align:center; }
+  .spec-box .v{ font-weight:700; font-size:13px; }
+  .spec-box .l{ font-size:10px; color:var(--text-faint); margin-top:2px; }
+  .feat-list{ list-style:none; padding:0; margin: 6px 0 14px; display:flex; flex-direction:column; gap:7px; }
+  .feat-list li{ font-size:12.5px; color:var(--text-dim); display:flex; gap:8px; align-items:flex-start; }
+  .feat-list li::before{ content:'✓'; color: var(--cyan); font-weight:800; }
+  .warranty-note{ font-size:11.5px; color:var(--text-faint); background: rgba(255,255,255,0.04); border-radius:10px; padding:10px 12px; margin-bottom:16px; line-height:1.7; }
+  .sheet-price{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .sheet-price .now{ font-family:'El Messiri'; font-weight:700; font-size:22px; }
+  .sheet-price .old{ font-size:13px; color:var(--text-faint); text-decoration:line-through; }
+  .qty-row{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .qty-row .lbl{ font-size:12.5px; color:var(--text-dim); }
+  .qty-ctrl{ display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.04); border:1px solid var(--line); border-radius:999px; padding:4px 6px; }
+  .qty-ctrl button{ width:26px; height:26px; border-radius:50%; border:none; background:rgba(255,255,255,0.08); color:#fff; cursor:pointer; font-size:15px; }
+  .sheet-add{
+    width:100%; background: linear-gradient(135deg, var(--cyan), var(--violet)); color:#08080D; border:none;
+    font-family:'El Messiri'; font-weight:700; font-size:14.5px; padding:14px; border-radius:14px; cursor:pointer;
+  }
+
+  /* ===================== Cart ===================== */
+  .cart-list{ padding: 16px 18px 0; display:flex; flex-direction:column; gap:10px; }
+  .cart-item{ background: var(--panel-solid); border:1px solid var(--line); border-radius:14px; padding: 12px 14px; display:flex; align-items:center; gap:12px; }
+  .cart-item .mini{ width:42px; height:42px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; border:1px solid var(--line); }
+  .cart-item .mini .blob{ position:absolute; width:60px; height:60px; border-radius:50%; filter:blur(16px); opacity:0.6; }
+  .cart-item .mini svg{ width:18px; height:18px; position:relative; z-index:1; }
+  .cart-item .info{ flex:1; }
+  .cart-item .info .t{ font-weight:700; font-size:12.5px; margin-bottom:3px; }
+  .cart-item .info .p{ font-size:12px; color:#fff; font-weight:700; }
+  .qty-ctrl-sm{ display:flex; align-items:center; gap:7px; }
+  .qty-ctrl-sm button{ width:22px; height:22px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,0.04); color:#fff; cursor:pointer; font-size:12px; }
+  .remove-btn{ background:none; border:none; color:#FF6B6B; font-size:11px; cursor:pointer; text-decoration:underline; }
+
+  .coupon-row{ margin: 16px 18px 0; display:flex; gap:8px; }
+  .coupon-row input{ flex:1; background: var(--panel-solid); border:1px solid var(--line); color:#fff; padding:11px 13px; border-radius:12px; font-family:'IBM Plex Sans Arabic'; font-size:12.5px; }
+  .coupon-row button{ background: rgba(255,255,255,0.08); border:1px solid var(--line); color:#fff; font-weight:700; font-size:12px; padding: 0 16px; border-radius:12px; cursor:pointer; }
+  .coupon-msg{ font-size:11px; margin: 6px 18px 0; }
+  .coupon-msg.ok{ color: var(--cyan); } .coupon-msg.err{ color:#FF6B6B; }
+
+  .cart-summary{ margin: 16px 18px 0; background: var(--panel-solid); border:1px solid var(--line); border-radius: var(--radius-md); padding: 16px 18px; }
+  .sum-row{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-dim); margin-bottom:8px; }
+  .sum-row.total{ color:#fff; font-weight:700; font-size:15px; border-top:1px dashed var(--line); padding-top:10px; margin-top:6px; }
+  .checkout-btn{ width:100%; background: linear-gradient(135deg, var(--cyan), var(--violet)); color:#08080D; border:none; font-family:'El Messiri'; font-weight:700; font-size:14.5px; padding: 13px; border-radius: 14px; cursor:pointer; margin-top:12px; }
+
+  /* ===================== Confirmation modal ===================== */
+  .confirm-card{ text-align:center; padding: 30px 24px; }
+  .confirm-icon{ width:56px; height:56px; border-radius:50%; background: rgba(34,211,238,0.14); border:1px solid var(--cyan); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:24px; }
+  .confirm-card h3{ font-size:16px; margin:0 0 8px; }
+  .confirm-card p{ font-size:12.5px; color:var(--text-dim); line-height:1.8; margin:0 0 4px; }
+  .order-id{ font-family:'El Messiri'; font-weight:700; color:var(--cyan); margin: 10px 0 18px; font-size:14px; }
+  .confirm-close{ background: rgba(255,255,255,0.08); border:1px solid var(--line); color:#fff; font-weight:700; font-size:13px; padding:11px 24px; border-radius:12px; cursor:pointer; }
+
+  /* ===================== Admin ===================== */
+  .admin-tabs{ display:flex; gap:8px; padding: 16px 18px 0; }
+  .admin-tab{ flex:1; background: var(--panel-solid); border:1px solid var(--line); color:var(--text-dim); font-weight:700; font-size:12.5px; padding: 10px; border-radius: 12px; cursor:pointer; text-align:center; }
+  .admin-tab.active{ border-color: var(--cyan); color:#fff; }
+  .admin-panel{ display:none; padding: 16px 18px 0; }
+  .admin-panel.active{ display:block; }
+
+  .form-card{ background: var(--panel-solid); border:1px solid var(--line); border-radius: var(--radius-md); padding: 18px; }
+  .form-card h3{ margin:0 0 14px; font-size:14.5px; font-family:'El Messiri'; }
+  .field{ margin-bottom: 12px; }
+  .field label{ display:block; font-size:11.5px; color: var(--text-dim); margin-bottom:5px; font-weight:600; }
+  .field input, .field select, .field textarea{
+    width:100%; background: rgba(255,255,255,0.04); border:1px solid var(--line); color: #fff;
+    padding: 10px 12px; border-radius: 10px; font-family:'IBM Plex Sans Arabic'; font-size:12.5px;
+  }
+  .field textarea{ resize:vertical; min-height:56px; line-height:1.6; }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+  .field-hint{ font-size:10.5px; color:var(--text-faint); margin-top:3px; }
+  .form-actions{ display:flex; gap:10px; margin-top: 6px; }
+  .btn-primary{ background: linear-gradient(135deg, var(--cyan), var(--violet)); color:#08080D; border:none; font-weight:800; font-size:13px; padding: 11px 20px; border-radius: 10px; cursor:pointer; }
+  .btn-ghost{ background:none; border:1px solid var(--line); color: var(--text-dim); font-weight:600; font-size:13px; padding: 11px 18px; border-radius: 10px; cursor:pointer; }
+
+  .manage-list{ margin: 16px 0 0; display:flex; flex-direction:column; gap:10px; }
+  .manage-item{ background: var(--panel-solid); border:1px solid var(--line); border-radius: 12px; padding: 12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .manage-item .info .t{ font-weight:700; font-size:12.5px; }
+  .manage-item .info .m{ font-size:11px; color: var(--text-faint); margin-top:2px; }
+  .manage-actions{ display:flex; gap:6px; flex:none; }
+  .icon-btn{ background: rgba(255,255,255,0.04); border:1px solid var(--line); color: var(--text-dim); font-size:11px; padding: 6px 10px; border-radius: 8px; cursor:pointer; }
+  .icon-btn.danger:hover{ border-color: #FF6B6B; color: #FF6B6B; }
+  .icon-btn.edit:hover{ border-color: var(--cyan); color: var(--cyan); }
+
+  .reset-row{ text-align:center; margin-top: 24px; }
+  .reset-link{ color: var(--text-faint); font-size:11px; background:none; border:none; text-decoration:underline; cursor:pointer; }
+
+  .toast{
+    position:fixed; bottom: 20px; left:50%; transform: translateX(-50%);
+    background: var(--panel-solid); border:1px solid var(--cyan); color: #fff;
+    padding: 10px 20px; border-radius: 999px; font-size:12.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition: opacity .3s, transform .3s; z-index:300;
+    box-shadow: 0 0 20px rgba(34,211,238,0.25);
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(-6px); }
+</style>
+</head>
+<body>
+
+<svg class="grain" xmlns="http://www.w3.org/2000/svg">
+  <filter id="grainFilter"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.035 0"/></filter>
+  <rect width="100%" height="100%" filter="url(#grainFilter)"/>
+</svg>
+<div class="ambient">
+  <div class="orb c1"></div><div class="orb c2"></div><div class="orb c3"></div>
+</div>
+
+<div class="page">
+  <div class="topbar">
+    <div class="logo">
+      <span class="wordmark">NEON</span>
+    </div>
+    <div class="nav-pills">
+      <button data-view="store" class="active">المتجر</button>
+      <button data-view="cart">السلة <span class="cart-count" id="cartCount">0</span></button>
+      <button data-view="admin">لوحة التحكم</button>
+    </div>
+  </div>
+
+  <!-- ============ STORE VIEW ============ -->
+  <div class="view active" id="view-store">
+    <div class="hero">
+      <h1 class="display" id="heroTitle"></h1>
+      <p id="heroSubtitle"></p>
+      <div class="trust-row" id="trustRow"></div>
+    </div>
+
+    <div class="filters" id="filters"></div>
+    <div class="section-title" id="gridTitle">كل المنتجات</div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <!-- ============ CART VIEW ============ -->
+  <div class="view" id="view-cart">
+    <div class="section-title" style="margin-top:20px;">عربة التسوق</div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="coupon-row" id="couponRow" style="display:none;">
+      <input type="text" id="couponInput" placeholder="عندك كود خصم؟">
+      <button id="couponBtn">تطبيق</button>
+    </div>
+    <div class="coupon-msg" id="couponMsg"></div>
+    <div class="cart-summary" id="cartSummary" style="display:none;">
+      <div class="sum-row"><span>عدد المنتجات</span><span id="sumCount">0</span></div>
+      <div class="sum-row" id="sumDiscountRow" style="display:none;"><span>الخصم</span><span id="sumDiscount">0</span></div>
+      <div class="sum-row total"><span>الإجمالي</span><span id="sumTotal">0 ر.س</span></div>
+      <button class="checkout-btn" id="checkoutBtn">إتمام الطلب</button>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN VIEW ============ -->
+  <div class="view" id="view-admin">
+    <div class="admin-tabs">
+      <div class="admin-tab active" data-panel="products">المنتجات</div>
+      <div class="admin-tab" data-panel="settings">إعدادات الصفحة</div>
+    </div>
+
+    <!-- Products admin -->
+    <div class="admin-panel active" id="panel-products">
+      <div class="form-card">
+        <h3 id="formTitle">إضافة منتج جديد</h3>
+        <div class="field-row">
+          <div class="field">
+            <label>المنصة</label>
+            <select id="fPlatform">
+              <option value="Netflix">نتفلكس</option>
+              <option value="OSN">OSN</option>
+              <option value="AmazonPrime">أمازون برايم</option>
+              <option value="Shahid">شاهد</option>
+              <option value="Disney">ديزني+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>شارة العرض</label>
+            <select id="fBadge">
+              <option value="">بدون</option>
+              <option value="الأكثر مبيعاً">الأكثر مبيعاً</option>
+              <option value="تسليم فوري">تسليم فوري</option>
+              <option value="عرض محدود">عرض محدود</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>اسم الباقة</label>
+          <input type="text" id="fTitle" placeholder="مثال: نتفلكس بريميوم 4K">
+        </div>
+        <div class="field">
+          <label>وصف قصير (يظهر بالبطاقة)</label>
+          <input type="text" id="fTagline" placeholder="جملة وحدة تلخّص الباقة">
+        </div>
+        <div class="field">
+          <label>الوصف الكامل</label>
+          <textarea id="fDesc" placeholder="اكتب فقرة أو أكثر — كل فقرة بسطر جديد"></textarea>
+          <div class="field-hint">يظهر هذا في صفحة تفاصيل المنتج كاملاً</div>
+        </div>
+        <div class="field">
+          <label>المميزات (كل ميزة بسطر جديد)</label>
+          <textarea id="fFeatures" placeholder="جودة 4K&#10;4 شاشات بنفس الوقت"></textarea>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>المدة</label>
+            <input type="text" id="fDuration" placeholder="شهر واحد" value="شهر واحد">
+          </div>
+          <div class="field">
+            <label>عدد الشاشات</label>
+            <input type="number" id="fScreens" placeholder="1">
+          </div>
+          <div class="field">
+            <label>الجودة</label>
+            <select id="fQuality">
+              <option value="HD">HD</option>
+              <option value="FHD">Full HD</option>
+              <option value="4K">4K</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>السعر الأصلي (ر.س)</label>
+            <input type="number" id="fOldPrice" placeholder="59">
+          </div>
+          <div class="field">
+            <label>سعرك (ر.س)</label>
+            <input type="number" id="fNewPrice" placeholder="34">
+          </div>
+          <div class="field">
+            <label>التقييم</label>
+            <input type="number" id="fRating" min="1" max="5" step="0.1" placeholder="4.8">
+          </div>
+        </div>
+        <div class="field">
+          <label>نص الضمان</label>
+          <input type="text" id="fWarranty" placeholder="ضمان استبدال فوري خلال 24 ساعة">
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" id="fSubmit">إضافة المنتج</button>
+          <button class="btn-ghost" id="fCancel" style="display:none;">إلغاء التعديل</button>
+        </div>
+      </div>
+      <div class="manage-list" id="manageList"></div>
+      <div class="reset-row">
+        <button class="reset-link" id="resetAll">إعادة تعيين كل المنتجات للوضع الافتراضي</button>
+      </div>
+    </div>
+
+    <!-- Settings admin -->
+    <div class="admin-panel" id="panel-settings">
+      <div class="form-card">
+        <h3>نصوص الصفحة الرئيسية</h3>
+        <div class="field">
+          <label>العنوان الرئيسي</label>
+          <input type="text" id="sHeroTitle">
+        </div>
+        <div class="field">
+          <label>الوصف تحت العنوان</label>
+          <textarea id="sHeroSubtitle"></textarea>
+        </div>
+        <div class="field">
+          <label>شارات الثقة (3 عبارات قصيرة)</label>
+          <input type="text" id="sBadge1" style="margin-bottom:8px;">
+          <input type="text" id="sBadge2" style="margin-bottom:8px;">
+          <input type="text" id="sBadge3">
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" id="sSubmit">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Product detail sheet ============ -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet" id="detailSheet"></div>
+</div>
+
+<!-- ============ Checkout confirmation ============ -->
+<div class="overlay" id="confirmOverlay">
+  <div class="sheet"><div class="sheet-handle"></div>
+    <div class="confirm-card">
+      <div class="confirm-icon">✓</div>
+      <h3 class="display">تم استلام طلبك</h3>
+      <p>هذي واجهة تجريبية للعرض فقط — بدون بوابة دفع فعلية حتى الآن.</p>
+      <div class="order-id" id="orderId"></div>
+      <button class="confirm-close" id="confirmClose">تمام</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== Platform metadata & icons ===================== */
+const ICONS = {
+  Netflix: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.6"/><path d="M10 8.3l6 3.7-6 3.7z" fill="currentColor" stroke="none"/></svg>',
+  OSN: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="16.2" r="1.5" fill="currentColor" stroke="none"/><path d="M8.6 12.6a4.8 4.8 0 0 1 6.8 0"/><path d="M5.8 9.6a8.8 8.8 0 0 1 12.4 0"/></svg>',
+  AmazonPrime: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4.5 17.5h15l-1.3-7.4-3.8 3-2.4-5.6-2.4 5.6-3.8-3z"/></svg>',
+  Shahid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12s3.2-5.3 9-5.3S21 12 21 12s-3.2 5.3-9 5.3S3 12 3 12z"/><circle cx="12" cy="12" r="2.3"/></svg>',
+  Disney: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 17.5L16.5 7.5"/><path d="M14.6 5l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9z"/><path d="M5.5 15l.5 1 1 .5-1 .5-.5 1-.5-1-1-.5 1-.5z"/></svg>'
+};
+const PLATFORM_LABEL = { Netflix:'نتفلكس', OSN:'OSN', AmazonPrime:'أمازون برايم', Shahid:'شاهد', Disney:'ديزني+' };
+
+const DEFAULT_SETTINGS = {
+  heroTitle: 'اشتراكاتك الرقمية، بلمسة نيون',
+  heroSubtitle: 'أسعار حصرية على أقوى منصات المشاهدة العالمية والعربية — تسليم فوري وضمان كامل على كل طلب.',
+  badges: ['⚡ تسليم خلال دقائق', '🛡️ ضمان استبدال 100٪', '💬 دعم متواصل']
+};
+
+const DEFAULT_PRODUCTS = [
+  { id:'n1', platform:'Netflix', title:'نتفلكس بريميوم 4K', tagline:'أعلى جودة تشغيل + 4 شاشات بنفس الوقت',
+    desc:['اشتراك بريميوم كامل يفتح لك مكتبة نتفلكس الكاملة بجودة Ultra HD 4K، مع دعم لأربع شاشات تشتغل بنفس الوقت — مثالي للعائلة أو لمشاركته مع الأصحاب.','يوصلك الحساب فور إتمام الطلب مع بيانات الدخول جاهزة للاستخدام مباشرة على أي جهاز تفضّله: تلفزيون ذكي، جوال، تابلت أو كمبيوتر.'],
+    features:['جودة Ultra HD 4K','يدعم حتى 4 شاشات بنفس الوقت','بدون إعلانات نهائياً','تحميل المحتوى للمشاهدة بدون نت'],
+    duration:'شهر واحد', screens:4, quality:'4K', oldPrice:59, newPrice:34, rating:4.9, badge:'الأكثر مبيعاً',
+    warranty:'ضمان استبدال فوري خلال 24 ساعة من أي مشكلة تقنية بالحساب.' },
+  { id:'n2', platform:'Netflix', title:'نتفلكس ملف مشترك HD', tagline:'خيار اقتصادي بجودة HD كاملة',
+    desc:['ملف مخصص لك وحدك داخل حساب نتفلكس بجودة HD، خيار ممتاز إذا كنت تبي تتابع مسلسلاتك المفضلة يومياً بسعر مناسب بدون التنازل عن الجودة.'],
+    features:['جودة HD كاملة','شاشة واحدة مخصصة لك','بدون إعلانات','دعم فني عند الحاجة'],
+    duration:'شهر واحد', screens:1, quality:'HD', oldPrice:39, newPrice:19, rating:4.6, badge:'تسليم فوري',
+    warranty:'ضمان استبدال خلال 24 ساعة من استلام الحساب.' },
+  { id:'o1', platform:'OSN', title:'OSN+ بريميوم', tagline:'مسلسلات حصرية ورياضة أول بأول',
+    desc:['اشتراك OSN+ الكامل يجيبلك أحدث المسلسلات العالمية الحصرية أول ما تنزل، بالإضافة إلى تغطية مباشرة لبعض أهم الفعاليات الرياضية.'],
+    features:['تغطية حصرية للمسلسلات العالمية','بث مباشر لفعاليات رياضية مختارة','جودة Full HD','يدعم شاشتين بنفس الوقت'],
+    duration:'شهر واحد', screens:2, quality:'FHD', oldPrice:45, newPrice:27, rating:4.6, badge:'تسليم فوري',
+    warranty:'ضمان استبدال فوري خلال 24 ساعة.' },
+  { id:'a1', platform:'AmazonPrime', title:'أمازون برايم فيديو', tagline:'مكتبة ضخمة + إنتاجات أمازون الأصلية',
+    desc:['وصول كامل لمكتبة أمازون برايم فيديو، من أحدث الأفلام العالمية إلى الإنتاجات والمسلسلات الأصلية الحصرية اللي ما تلقاها بمكان ثاني.'],
+    features:['مكتبة ضخمة من الأفلام والمسلسلات','إنتاجات أمازون الأصلية الحصرية','جودة Full HD','يدعم شاشتين'],
+    duration:'شهر واحد', screens:2, quality:'FHD', oldPrice:20, newPrice:12, rating:4.8, badge:'عرض محدود',
+    warranty:'ضمان استبدال خلال 24 ساعة من أي عطل بالحساب.' },
+  { id:'s1', platform:'Shahid', title:'شاهد VIP', tagline:'أقوى دراما عربية ورياضة حصرية',
+    desc:['اشتراك شاهد VIP يفتح لك أحدث الأعمال الدرامية الخليجية والعربية، بالإضافة إلى تغطية حصرية لمباريات ومحتوى رياضي مختار.'],
+    features:['أحدث الدراما الخليجية والعربية','تغطية حصرية لمباريات مختارة','جودة HD','شاشة واحدة'],
+    duration:'شهر واحد', screens:1, quality:'HD', oldPrice:35, newPrice:22, rating:4.5, badge:'تسليم فوري',
+    warranty:'ضمان استبدال فوري خلال 24 ساعة.' },
+  { id:'d1', platform:'Disney', title:'ديزني+ بريميوم', tagline:'عالم كامل من العائلة والأنيميشن',
+    desc:['اشتراك يفتح لك مكتبة ديزني وبيكسار الكاملة، مع محتوى مارفل وناشيونال جيوغرافيك، بجودة 4K ودعم لأربع شاشات — مثالي لكل أفراد العائلة.'],
+    features:['مكتبة أفلام ديزني وبيكسار الكاملة','محتوى مارفل وناشيونال جيوغرافيك','جودة 4K','4 شاشات بنفس الوقت'],
+    duration:'شهر واحد', screens:4, quality:'4K', oldPrice:33, newPrice:21, rating:4.7, badge:'تسليم فوري',
+    warranty:'ضمان استبدال فوري خلال 24 ساعة.' }
+];
+
+let products = [], cart = [], settings = {};
+let activeFilter = 'all', editingId = null, appliedDiscount = 0;
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ===================== Storage ===================== */
+function loadData(){
+  try{ const r = localStorage.getItem('neon:products'); products = r ? JSON.parse(r) : DEFAULT_PRODUCTS; }
+  catch(e){ products = DEFAULT_PRODUCTS; }
+  if (!products.length) products = DEFAULT_PRODUCTS;
+
+  try{ const r = localStorage.getItem('neon:cart'); cart = r ? JSON.parse(r) : []; }
+  catch(e){ cart = []; }
+
+  try{ const r = localStorage.getItem('neon:settings'); settings = r ? JSON.parse(r) : DEFAULT_SETTINGS; }
+  catch(e){ settings = DEFAULT_SETTINGS; }
+
+  saveProducts(false);
+  saveSettings(false);
+  renderAll();
+}
+function saveProducts(toast=true){
+  try{ localStorage.setItem('neon:products', JSON.stringify(products)); if(toast) showToast('تم حفظ التغييرات'); }
+  catch(e){ showToast('تعذّر الحفظ، حاول مرة ثانية'); }
+}
+function saveCart(){ try{ localStorage.setItem('neon:cart', JSON.stringify(cart)); } catch(e){} }
+function saveSettings(toast=true){
+  try{ localStorage.setItem('neon:settings', JSON.stringify(settings)); if(toast) showToast('تم حفظ الإعدادات'); }
+  catch(e){ showToast('تعذّر الحفظ، حاول مرة ثانية'); }
+}
+
+function renderAll(){
+  renderHero(); renderFilters(); renderGrid(); renderCart(); renderManageList(); renderSettingsForm(); updateCartCount();
+}
+
+/* ===================== Hero & settings ===================== */
+function renderHero(){
+  document.getElementById('heroTitle').textContent = settings.heroTitle;
+  document.getElementById('heroSubtitle').textContent = settings.heroSubtitle;
+  document.getElementById('trustRow').innerHTML = (settings.badges||[]).map(b => `<span class="trust-pill">${b}</span>`).join('');
+}
+function renderSettingsForm(){
+  document.getElementById('sHeroTitle').value = settings.heroTitle;
+  document.getElementById('sHeroSubtitle').value = settings.heroSubtitle;
+  document.getElementById('sBadge1').value = settings.badges[0] || '';
+  document.getElementById('sBadge2').value = settings.badges[1] || '';
+  document.getElementById('sBadge3').value = settings.badges[2] || '';
+}
+document.getElementById('sSubmit').addEventListener('click', () => {
+  settings = {
+    heroTitle: document.getElementById('sHeroTitle').value.trim() || DEFAULT_SETTINGS.heroTitle,
+    heroSubtitle: document.getElementById('sHeroSubtitle').value.trim() || DEFAULT_SETTINGS.heroSubtitle,
+    badges: [document.getElementById('sBadge1').value.trim(), document.getElementById('sBadge2').value.trim(), document.getElementById('sBadge3').value.trim()].filter(Boolean)
+  };
+  saveSettings(); renderHero();
+});
+
+/* ===================== Stars helper ===================== */
+function starString(rating){
+  const full = Math.round(rating);
+  let s = '';
+  for(let i=0;i<5;i++) s += i < full ? '★' : '<span class="dim">★</span>';
+  return s + `<span class="rnum">${rating}</span>`;
+}
+
+/* ===================== Filters + grid ===================== */
+function renderFilters(){
+  const el = document.getElementById('filters');
+  const cats = [['all','الكل'], ...Object.entries(PLATFORM_LABEL)];
+  el.innerHTML = cats.map(([k,l]) => `<div class="chip ${activeFilter===k?'active':''}" data-f="${k}">${l}</div>`).join('');
+  el.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { activeFilter = c.dataset.f; renderFilters(); renderGrid(); }));
+}
+
+function renderGrid(){
+  const el = document.getElementById('productGrid');
+  const list = activeFilter==='all' ? products : products.filter(p => p.platform===activeFilter);
+  document.getElementById('gridTitle').innerHTML = (activeFilter==='all' ? 'كل المنتجات' : PLATFORM_LABEL[activeFilter]) + ` <small>(${list.length})</small>`;
+  if (!list.length){ el.innerHTML = `<div class="empty">لا يوجد منتجات بهذي المنصة بعد.</div>`; return; }
+  el.innerHTML = list.map(p => {
+    const off = Math.round(((p.oldPrice - p.newPrice) / p.oldPrice) * 100);
+    return `
+    <div class="p-card">
+      <div class="card-art h-${p.platform}">
+        <div class="blob"></div>
+        ${p.badge ? `<span class="badge-chip">${p.badge}</span>` : ''}
+        <div class="icon-wrap">${ICONS[p.platform]}</div>
+        <span class="plat-chip">${PLATFORM_LABEL[p.platform]}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${p.title}</div>
+        <div class="card-tagline">${p.tagline||''}</div>
+        <div class="feat-tags">${(p.features||[]).slice(0,2).map(f=>`<span class="feat-tag">${f}</span>`).join('')}</div>
+        <div class="stars">${starString(p.rating)}</div>
+        <div class="price-row">
+          <span class="price-now">${p.newPrice} ر.س</span>
+          <span class="price-old">${p.oldPrice}</span>
+          <span class="save-tag">وفّر ${off}٪</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn-detail" data-detail="${p.id}">التفاصيل</button>
+          <button class="btn-add" data-add="${p.id}">أضف للسلة</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addToCart(b.dataset.add)));
+  el.querySelectorAll('[data-detail]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.detail)));
+}
+
+/* ===================== Product detail sheet ===================== */
+function openDetail(id){
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const off = Math.round(((p.oldPrice - p.newPrice) / p.oldPrice) * 100);
+  const sheet = document.getElementById('detailSheet');
+  sheet.innerHTML = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-art h-${p.platform}">
+      <div class="blob"></div>
+      <button class="sheet-close" id="sheetCloseBtn">✕</button>
+      <div class="icon-wrap">${ICONS[p.platform]}</div>
+    </div>
+    <div class="sheet-body">
+      <div class="sheet-title">${p.title}</div>
+      <div class="sheet-tagline">${p.tagline||''}</div>
+      <div class="stars" style="margin-bottom:12px;">${starString(p.rating)}</div>
+      <div class="sheet-desc">${(p.desc||[]).map(d=>`<p>${d}</p>`).join('')}</div>
+      <div class="spec-row">
+        <div class="spec-box"><div class="v">${p.duration}</div><div class="l">المدة</div></div>
+        <div class="spec-box"><div class="v">${p.screens}</div><div class="l">شاشات</div></div>
+        <div class="spec-box"><div class="v">${p.quality}</div><div class="l">الجودة</div></div>
+      </div>
+      <ul class="feat-list">${(p.features||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+      ${p.warranty ? `<div class="warranty-note">🛡️ ${p.warranty}</div>` : ''}
+      <div class="sheet-price">
+        <span class="now">${p.newPrice} ر.س</span>
+        <span class="old">${p.oldPrice} ر.س</span>
+        <span class="save-tag">وفّر ${off}٪</span>
+      </div>
+      <div class="qty-row">
+        <span class="lbl">الكمية</span>
+        <div class="qty-ctrl"><button id="sheetMinus">−</button><span id="sheetQty">1</span><button id="sheetPlus">+</button></div>
+      </div>
+      <button class="sheet-add" id="sheetAddBtn">أضف للسلة</button>
+    </div>
+  `;
+  let qty = 1;
+  document.getElementById('sheetMinus').addEventListener('click', () => { if(qty>1){ qty--; document.getElementById('sheetQty').textContent = qty; } });
+  document.getElementById('sheetPlus').addEventListener('click', () => { qty++; document.getElementById('sheetQty').textContent = qty; });
+  document.getElementById('sheetAddBtn').addEventListener('click', () => { addToCart(p.id, qty); closeDetail(); });
+  document.getElementById('sheetCloseBtn').addEventListener('click', closeDetail);
+  document.getElementById('detailOverlay').classList.add('show');
+}
+function closeDetail(){ document.getElementById('detailOverlay').classList.remove('show'); }
+document.getElementById('detailOverlay').addEventListener('click', (e) => { if (e.target.id === 'detailOverlay') closeDetail(); });
+
+/* ===================== Cart ===================== */
+function addToCart(id, qty=1){
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty += qty; else cart.push({ id, qty });
+  saveCart(); updateCartCount(); showToast('انضاف للسلة');
+}
+function updateCartCount(){
+  document.getElementById('cartCount').textContent = cart.reduce((s,c) => s + c.qty, 0);
+}
+function renderCart(){
+  const el = document.getElementById('cartList');
+  const summary = document.getElementById('cartSummary');
+  const couponRow = document.getElementById('couponRow');
+  if (!cart.length){
+    el.innerHTML = `<div class="empty">سلتك فاضية. تصفح المتجر وأضف اشتراكك المفضل.</div>`;
+    summary.style.display = 'none'; couponRow.style.display = 'none';
+    return;
+  }
+  couponRow.style.display = 'flex';
+  let subtotal = 0;
+  el.innerHTML = cart.map(c => {
+    const p = products.find(pr => pr.id === c.id);
+    if (!p) return '';
+    subtotal += p.newPrice * c.qty;
+    return `
+    <div class="cart-item">
+      <div class="mini h-${p.platform}"><div class="blob"></div>${ICONS[p.platform]}</div>
+      <div class="info"><div class="t">${p.title}</div><div class="p">${p.newPrice} ر.س</div></div>
+      <div class="qty-ctrl-sm"><button data-minus="${c.id}">−</button><span>${c.qty}</span><button data-plus="${c.id}">+</button></div>
+      <button class="remove-btn" data-remove="${c.id}">حذف</button>
+    </div>`;
+  }).join('');
+
+  const discountAmount = subtotal * appliedDiscount;
+  const total = subtotal - discountAmount;
+  document.getElementById('sumCount').textContent = cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('sumDiscountRow').style.display = appliedDiscount ? 'flex' : 'none';
+  document.getElementById('sumDiscount').textContent = '−' + discountAmount.toFixed(2) + ' ر.س';
+  document.getElementById('sumTotal').textContent = total.toFixed(2) + ' ر.س';
+  summary.style.display = 'block';
+
+  el.querySelectorAll('[data-plus]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.plus, 1)));
+  el.querySelectorAll('[data-minus]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.minus, -1)));
+  el.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeFromCart(b.dataset.remove)));
+}
+function changeQty(id, delta){
+  const item = cart.find(c => c.id === id); if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  saveCart(); renderCart(); updateCartCount();
+}
+function removeFromCart(id){ cart = cart.filter(c => c.id !== id); saveCart(); renderCart(); updateCartCount(); }
+
+document.getElementById('couponBtn').addEventListener('click', () => {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  const msg = document.getElementById('couponMsg');
+  if (code === 'NEON10'){ appliedDiscount = 0.10; msg.textContent = 'تم تطبيق خصم 10٪ 🎉'; msg.className='coupon-msg ok'; }
+  else { appliedDiscount = 0; msg.textContent = 'الكود غير صالح'; msg.className='coupon-msg err'; }
+  renderCart();
+});
+
+document.getElementById('checkoutBtn').addEventListener('click', () => {
+  document.getElementById('orderId').textContent = '#NEON-' + Math.floor(100000 + Math.random()*900000);
+  document.getElementById('confirmOverlay').classList.add('show');
+  cart = []; appliedDiscount = 0;
+  saveCart(); renderCart(); updateCartCount();
+});
+document.getElementById('confirmClose').addEventListener('click', () => document.getElementById('confirmOverlay').classList.remove('show'));
+
+/* ===================== Admin: products ===================== */
+function renderManageList(){
+  const el = document.getElementById('manageList');
+  if (!products.length){ el.innerHTML = `<div class="empty">لا يوجد منتجات مضافة بعد.</div>`; return; }
+  el.innerHTML = products.map(p => `
+    <div class="manage-item">
+      <div class="info"><div class="t">${p.title}</div><div class="m">${PLATFORM_LABEL[p.platform]} · ${p.newPrice} ر.س (بدل ${p.oldPrice})</div></div>
+      <div class="manage-actions">
+        <button class="icon-btn edit" data-edit="${p.id}">تعديل</button>
+        <button class="icon-btn danger" data-del="${p.id}">حذف</button>
+      </div>
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEdit(b.dataset.edit)));
+  el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteProduct(b.dataset.del)));
+}
+function startEdit(id){
+  const p = products.find(x => x.id === id); if (!p) return;
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'تعديل: ' + p.title;
+  document.getElementById('fPlatform').value = p.platform;
+  document.getElementById('fBadge').value = p.badge || '';
+  document.getElementById('fTitle').value = p.title;
+  document.getElementById('fTagline').value = p.tagline || '';
+  document.getElementById('fDesc').value = (p.desc||[]).join('\n');
+  document.getElementById('fFeatures').value = (p.features||[]).join('\n');
+  document.getElementById('fDuration').value = p.duration;
+  document.getElementById('fScreens').value = p.screens;
+  document.getElementById('fQuality').value = p.quality;
+  document.getElementById('fOldPrice').value = p.oldPrice;
+  document.getElementById('fNewPrice').value = p.newPrice;
+  document.getElementById('fRating').value = p.rating;
+  document.getElementById('fWarranty').value = p.warranty || '';
+  document.getElementById('fSubmit').textContent = 'حفظ التعديلات';
+  document.getElementById('fCancel').style.display = 'inline-block';
+  document.getElementById('view-admin').scrollIntoView({ behavior:'smooth' });
+}
+function resetForm(){
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'إضافة منتج جديد';
+  ['fTitle','fTagline','fDesc','fFeatures','fOldPrice','fNewPrice','fRating','fWarranty'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fPlatform').value = 'Netflix';
+  document.getElementById('fBadge').value = '';
+  document.getElementById('fDuration').value = 'شهر واحد';
+  document.getElementById('fScreens').value = '';
+  document.getElementById('fQuality').value = 'HD';
+  document.getElementById('fSubmit').textContent = 'إضافة المنتج';
+  document.getElementById('fCancel').style.display = 'none';
+}
+function deleteProduct(id){ products = products.filter(p => p.id !== id); saveProducts(); renderGrid(); renderManageList(); }
+
+document.getElementById('fSubmit').addEventListener('click', () => {
+  const title = document.getElementById('fTitle').value.trim();
+  const oldPrice = parseFloat(document.getElementById('fOldPrice').value);
+  const newPrice = parseFloat(document.getElementById('fNewPrice').value);
+  const rating = parseFloat(document.getElementById('fRating').value);
+  if (!title || isNaN(oldPrice) || isNaN(newPrice)){ showToast('أكمل اسم الباقة والأسعار'); return; }
+  const data = {
+    platform: document.getElementById('fPlatform').value,
+    badge: document.getElementById('fBadge').value,
+    title, tagline: document.getElementById('fTagline').value.trim(),
+    desc: document.getElementById('fDesc').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    features: document.getElementById('fFeatures').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    duration: document.getElementById('fDuration').value.trim() || 'شهر واحد',
+    screens: parseInt(document.getElementById('fScreens').value) || 1,
+    quality: document.getElementById('fQuality').value,
+    oldPrice, newPrice, rating: isNaN(rating) ? 4.5 : rating,
+    warranty: document.getElementById('fWarranty').value.trim()
+  };
+  if (editingId){ const idx = products.findIndex(p => p.id === editingId); products[idx] = { ...products[idx], ...data }; }
+  else { products.push({ id:'p' + Date.now(), ...data }); }
+  saveProducts(); resetForm(); renderGrid(); renderManageList();
+});
+document.getElementById('fCancel').addEventListener('click', resetForm);
+
+document.getElementById('resetAll').addEventListener('click', () => {
+  if (!confirm('هذا بيرجع كل المنتجات للوضع الافتراضي. متأكد؟')) return;
+  products = DEFAULT_PRODUCTS.map(p => ({...p, desc:[...p.desc], features:[...p.features]}));
+  saveProducts(false); renderGrid(); renderManageList(); showToast('تمت إعادة التعيين');
+});
+
+/* ===================== Navigation ===================== */
+document.querySelectorAll('.nav-pills button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-pills button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+});
+document.querySelectorAll('.admin-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+loadData();
+</script>
+</body>
+</html>
